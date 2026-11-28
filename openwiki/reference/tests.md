@@ -16,6 +16,89 @@ sources:
 
 # Tests
 
+## Independent dashboard polling-only candidate
+
+```sh
+node --test tests/dashboard.test.cjs tests/dashboard_polling_only.test.cjs
+```
+
+25 tests pass:11 original production contracts and14 candidate checks. Candidate
+checks reuse all original contracts and verify sequential zero-delay scheduling,
+unchanged failure backoff and exact production-snapshot scope. No region/lighting
+code is included. Live throughput and host/browser load remain unqualified;
+[manual A/B protocol](../../candidates/dashboard-polling-only/README.md).
+
+## Streaming zone v3 (offline, no board)
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 ./local/candidate-test-env/bin/python -B -m pytest tests/test_streaming_zone_candidate.py -q
+node --test tests/streaming_zone_candidate.test.cjs
+./local/host-env/bin/python -B candidates/region-lighting-v3/launch.py --verify-only
+```
+
+Adds10 Python and8 Node cases: real loopback MJPEG and proxy transport, exact-source
+lookups, bounded/latest-only caching, repeat hashes, stale/UNKNOWN clearing, stream
+recovery, receiver/source changes and zero successful-read delay with bounded error
+backoff. Full suite491 Python/38 Node passes; tests do not use production endpoints,
+board or camera. Optional local replay is documented in
+[streaming v3](../operations/streaming-zone-v3.md). DOM/fixture HTTP tests are not
+rendered-browser, real-motion, physical-label or compiled-board FPS acceptance.
+
+## Site-reviewed v2 / continuous integration (offline)
+
+```sh
+./local/candidate-test-env/bin/python -B -m pytest tests -q
+node --test tests/dashboard.test.cjs tests/recovery.test.cjs tests/region_lighting_candidate.test.cjs tests/offline_site_candidate.test.cjs
+./local/host-env/bin/python -B candidates/region-lighting-v2/launch.py --verify-only
+```
+
+481 Python tests pass (one existing FastAPI/httpx deprecation warning),30 Node tests
+pass, and the actual copied v2 dashboard separately passes25 DOM/state/rate/recovery
+cases from its own cwd. New `test_offline_site_candidate.py` adds20 cases covering
+mode commands, lease/startup/progress/disk, original ownership refusal, bounded AND
+continuous region-worker wiring with mocked Gst/MLA, synthetic flow, correct1Hz
+limitations, numerical-source identity, source hash drift, real fixture HTTP bridge,
+heartbeat discovery and disposable owned-worker cleanup. V2 Node cases exercise
+actual headline telemetry, missing telemetry, outside-region semantics, staleness
+and source-frame-only zone drawing. Site-image tests are local-only and skip if
+private saved JPEGs are absent. No test connects to the current board/receiver.
+
+ONNX was installed only into isolated `local/candidate-test-env`, resolving the
+previous export-test dependency failure without changing the ACTIVE host environment.
+Frozen55-file and sealed v1 verification still pass. Actual compiled/native board,
+physical states, real optical flow/FPS, rendered screen and soak require the
+[planned live validation window](../operations/region-lighting-v2-offline.md).
+
+## Independent region/lighting candidate (offline)
+
+```sh
+python3 -m pytest tests/test_region_lighting_candidate.py -q
+node --test tests/region_lighting_candidate.test.cjs tests/dashboard.test.cjs tests/recovery.test.cjs
+python3 -B candidates/region-lighting-v1/verify.py
+python3 -B deployment/portable-v1/verify.py
+```
+
+39 new Python cases and5 new Node cases cover region/lighting/configuration,
+entry/exit/gap/ambiguity fail-closed behavior, exact coordinate restoration,
+model-call gating through a mocked runtime, unchanged raw publication, replay,
+calibration and CLI no-takeover guards. Existing dashboard/recovery Node tests
+also pass (25 total). A broader isolated environment records460 Python passes
+and one missing-`onnx` failure in an existing SDK export test. No active-environment
+packages, board/camera pipelines or production assets are modified by these tests.
+Current-lighting accuracy, actual hardware/native FPS/parity, browser-rendered
+review and two-session renewal/soak acceptance remain outstanding. See
+[candidate scope/evidence](../operations/region-lighting-candidate.md).
+
+## Continuous candidate tests (no board)
+
+`python3 -B -m pytest -q tests/test_continuous_runtime.py` covers isolated candidate
+preparation/anchor drift, bounded log rotation, heartbeat-based dashboard discovery,
+shared ownership, lease pulses/expiry, EOF, signal stop, stalled/startup worker
+progress and forced reaping of an unresponsive owned child. All subprocesses are
+local disposable fixtures, not board graphs. Run with the summit recovery suites
+below; see [continuous-runtime acceptance](../operations/continuous-runtime.md)
+before any operational switchover. Frozen55-file verification must still pass.
+
 ## Summit recovery tests (no board)
 
 ```sh

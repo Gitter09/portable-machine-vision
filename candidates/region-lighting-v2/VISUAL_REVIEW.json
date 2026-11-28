@@ -1,0 +1,217 @@
+{
+  "status": "agent visual image-level review; provisional, NOT operator-confirmed physical labels or bounding-box ground truth",
+  "method": "Reviewed all21 original-colour eligible crop tiles with full crop polygon; identified visibly populated/empty U1 and terminal footprint. No threshold tuning.",
+  "capture_manifest_sha256": "cedfd7aba8a555edcada201c838a7e20a9b024610ba9eff6a7cafcf6d627a994",
+  "samples": [
+    {
+      "index": 0,
+      "image": "0000-d6f43f414bbd5990e007-001509.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "11dbb57c177098c6f39050d902cee19ae9efd014462d823ed26923214408a0ae"
+    },
+    {
+      "index": 1,
+      "image": "0001-d6f43f414bbd5990e007-001526.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "f51792bfeabb5eb24ce2c7f5a38735f8c2f1777636e8c9b437119a93aab67bff"
+    },
+    {
+      "index": 3,
+      "image": "0003-d6f43f414bbd5990e007-001567.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "4d374daa60292f290e62edc811f502b19d55cac65ada3f7e036f39979ee7e3f0"
+    },
+    {
+      "index": 7,
+      "image": "0007-d6f43f414bbd5990e007-001642.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "7c6f4f8fdd521e6333b9083f2922433b724bcf334e0091c9578ca38a5d2f62d4"
+    },
+    {
+      "index": 8,
+      "image": "0008-d6f43f414bbd5990e007-001667.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "2c8cdec2b55d55b04649da8280ff61ba5b51e21737d85fdb56a5d0d4ffe40cb0"
+    },
+    {
+      "index": 11,
+      "image": "0011-d6f43f414bbd5990e007-001726.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "b9549c9c39d4cd121569c0f77635cc33e29a3ad08d5a0d1dcfddb134a5138039"
+    },
+    {
+      "index": 12,
+      "image": "0012-d6f43f414bbd5990e007-001746.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "48f5224645ed8bd7eaea25b328032d44c81dc6f2572943aef0e2d44b245eb7b1"
+    },
+    {
+      "index": 14,
+      "image": "0014-d6f43f414bbd5990e007-001794.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "6087afb7f91c46b8785e2779ed5e7a4bd4dc941a1f893c4ff4e7f504e7247f47"
+    },
+    {
+      "index": 18,
+      "image": "0018-d6f43f414bbd5990e007-001885.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "348a8e4e58ebe3bbe35df20754011f04011ae2c9b1d93bf88c4708f4e425370d"
+    },
+    {
+      "index": 19,
+      "image": "0019-d6f43f414bbd5990e007-001910.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "51af30735c0be1afe23d37246337e4d3d2620d9c569eaf7691f7045ae99c7c35"
+    },
+    {
+      "index": 20,
+      "image": "0020-d6f43f414bbd5990e007-001930.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "9c1a3ba82fd2f0f354efccc72b74d9d79bcf405cf36516633d1c6bbfd8db896b"
+    },
+    {
+      "index": 23,
+      "image": "0023-d6f43f414bbd5990e007-001980.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "c36010f025e3753587f7edb8a58cca3d5c8edf4759c580981aa0f07cc586f16b"
+    },
+    {
+      "index": 25,
+      "image": "0025-d6f43f414bbd5990e007-002030.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "3e86220b4013c1196edc1e69530268727c427db4892ff3d8812dae32834d4b2d"
+    },
+    {
+      "index": 26,
+      "image": "0026-d6f43f414bbd5990e007-002053.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "ff1e7de78538eba9ea59365ad2754db3e44806e4341425c5b7db258a65f2e9d8"
+    },
+    {
+      "index": 30,
+      "image": "0030-d6f43f414bbd5990e007-002142.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "358cb02e6bc05d7ffc7a43472bc3844eb4520a1bbec00964354631a70b1dd9a9"
+    },
+    {
+      "index": 31,
+      "image": "0031-d6f43f414bbd5990e007-002162.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "7232bd25e434093bb060c66b7bc7c8462b8fa7d2e5d53744b310af30d7768875"
+    },
+    {
+      "index": 34,
+      "image": "0034-d6f43f414bbd5990e007-002211.jpg",
+      "expected_class_set": [
+        0,
+        1
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "0e0fbdcf87e5daba4e2648497bcf4c7aa0e6dcf827b25eea55ce0de810107354"
+    },
+    {
+      "index": 36,
+      "image": "0036-d6f43f414bbd5990e007-002260.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "53c9a875494f99fcb23782a774c086b2de444f4d9cad5f9ee83d4faf671c0878"
+    },
+    {
+      "index": 37,
+      "image": "0037-d6f43f414bbd5990e007-002281.jpg",
+      "expected_class_set": [
+        0,
+        3
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "a104db5d46a9a3efb7840537be5cc56f3a17ce86b7ed43d90543d4953134fcef"
+    },
+    {
+      "index": 41,
+      "image": "0041-d6f43f414bbd5990e007-002364.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "93acddddd057b42cac320dba189b2f115d3461053a36a092a7a85e983077bee2"
+    },
+    {
+      "index": 42,
+      "image": "0042-d6f43f414bbd5990e007-002387.jpg",
+      "expected_class_set": [
+        1,
+        2
+      ],
+      "crop_contains_visible_component_sites": true,
+      "source_jpeg_sha256": "9f244ffb50238eb20d3d4fc9dc18f2a6c3fb6339f4cd4aac232991cf79bfb0e5"
+    }
+  ]
+}

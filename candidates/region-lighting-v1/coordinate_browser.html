@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Region and lighting candidate — diagnostic viewer</title>
+<style>
+body{font:17px system-ui,sans-serif;background:#f2f4f7;color:#202735;margin:24px;line-height:1.5}
+h1{font-size:1.7rem;margin:0 0 12px}h2{font-size:1.1rem}p{max-width:75ch}.notice{color:#77520b}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:24px}.pane{min-width:0}img,canvas{width:100%;aspect-ratio:16/9;object-fit:contain;background:#202735}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}#metrics{font-variant-numeric:tabular-nums;padding:16px 0;border-block:1px solid #b6becb}
+::selection{background:#302b65;color:white}@media(max-width:800px){.panes{grid-template-columns:1fr}body{margin:16px}}
+</style>
+</head>
+<body>
+<h1>Region and lighting candidate</h1>
+<p class="notice">Diagnostic candidate, not production acceptance. Live video is unchanged. Component boxes appear only on the exact inspected source frame. Outside the zone and UNKNOWN are not component passes.</p>
+<p id="status" role="status">Waiting for receiver results.</p>
+<p id="metrics">Rates unavailable until fresh receiver data arrives.</p>
+<div class="panes">
+<section class="pane"><h2>Live camera — original colour</h2><img src="/live.mjpg" alt="Unannotated live camera"></section>
+<section class="pane"><h2>Exact-frame inspection</h2><canvas id="canvas" width="1280" height="720" aria-label="Inspection snapshot with component boxes and inspection zone"></canvas><pre id="info">No current inspection.</pre></section>
+</div>
+<script src="/candidate_view.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "approved_for_trial": false,
+  "frame_size": [1280, 720],
+  "region": {
+    "entry_xyxy": [420, 200, 860, 520],
+    "exit_xyxy": [380, 160, 900, 560],
+    "entry_frames": 2,
+    "min_probe_blue_pixels": 500,
+    "max_gap_seconds": 0.25
+  },
+  "lighting": {
+    "scope": "localization",
+    "gains_bgr": [1.0, 1.0, 1.0]
+  }
+}

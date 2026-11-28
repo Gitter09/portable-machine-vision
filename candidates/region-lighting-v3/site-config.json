@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "approved_for_trial": true,
+  "frame_size": [
+    1280,
+    720
+  ],
+  "region": {
+    "entry_xyxy": [
+      360,
+      25,
+      1000,
+      300
+    ],
+    "exit_xyxy": [
+      320,
+      0,
+      1040,
+      335
+    ],
+    "entry_frames": 2,
+    "min_probe_blue_pixels": 500,
+    "max_gap_seconds": 0.25
+  },
+  "lighting": {
+    "scope": "off",
+    "gains_bgr": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "offline_review": {
+    "capture_manifest_sha256": "cedfd7aba8a555edcada201c838a7e20a9b024610ba9eff6a7cafcf6d627a994",
+    "reference_model_sha256": "612530f731b8ed3bffda223c0911b091baf5ee2e08dfa3fd32997e8e2397339c",
+    "status": "offline geometry reviewed for a controlled trial only; explicit live-cutover acknowledgement and physical acceptance still required"
+  }
+}

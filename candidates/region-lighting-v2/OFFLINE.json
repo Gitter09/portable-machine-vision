@@ -1,0 +1,328 @@
+{
+  "scope": "Development sensitivity study on43 correlated lossy1Hz JPEGs; NOT labelled accuracy, optical flow or board FPS",
+  "capture_manifest_sha256": "cedfd7aba8a555edcada201c838a7e20a9b024610ba9eff6a7cafcf6d627a994",
+  "reference_model_sha256": "612530f731b8ed3bffda223c0911b091baf5ee2e08dfa3fd32997e8e2397339c",
+  "source_images": 43,
+  "region_sweep": {
+    "upper_wide": {
+      "entry_xyxy": [
+        360,
+        25,
+        1000,
+        300
+      ],
+      "exit_xyxy": [
+        320,
+        0,
+        1040,
+        335
+      ],
+      "static_status_counts": {
+        "located": 21,
+        "unknown": 15,
+        "outside_region": 7
+      },
+      "reasons": {
+        "located": 21,
+        "multiple plausible PCB substrates inside inspection region": 12,
+        "crop beyond source": 3,
+        "PCB/crop not fully contained in eligible zone": 7
+      }
+    },
+    "upper_medium": {
+      "entry_xyxy": [
+        400,
+        25,
+        980,
+        295
+      ],
+      "exit_xyxy": [
+        360,
+        0,
+        1020,
+        330
+      ],
+      "static_status_counts": {
+        "located": 20,
+        "unknown": 16,
+        "outside_region": 7
+      },
+      "reasons": {
+        "located": 20,
+        "multiple plausible PCB substrates inside inspection region": 12,
+        "crop beyond source": 4,
+        "PCB/crop not fully contained in eligible zone": 7
+      }
+    },
+    "upper_high": {
+      "entry_xyxy": [
+        400,
+        25,
+        980,
+        265
+      ],
+      "exit_xyxy": [
+        360,
+        0,
+        1020,
+        300
+      ],
+      "static_status_counts": {
+        "outside_region": 11,
+        "unknown": 20,
+        "located": 12
+      },
+      "reasons": {
+        "PCB/crop not fully contained in eligible zone": 11,
+        "multiple plausible PCB substrates inside inspection region": 9,
+        "located": 12,
+        "crop beyond source": 11
+      }
+    },
+    "left": {
+      "entry_xyxy": [
+        280,
+        140,
+        610,
+        560
+      ],
+      "exit_xyxy": [
+        240,
+        100,
+        650,
+        600
+      ],
+      "static_status_counts": {
+        "located": 6,
+        "unknown": 29,
+        "outside_region": 8
+      },
+      "reasons": {
+        "located": 6,
+        "crop beyond source": 7,
+        "no plausible grouped substrate": 9,
+        "PCB/crop not fully contained in eligible zone": 8,
+        "multiple plausible PCB substrates inside inspection region": 13
+      }
+    },
+    "right": {
+      "entry_xyxy": [
+        710,
+        130,
+        1010,
+        560
+      ],
+      "exit_xyxy": [
+        670,
+        90,
+        1050,
+        600
+      ],
+      "static_status_counts": {
+        "unknown": 41,
+        "located": 2
+      },
+      "reasons": {
+        "multiple plausible PCB substrates inside inspection region": 38,
+        "insufficient local Canny support": 2,
+        "located": 2,
+        "no plausible grouped substrate": 1
+      }
+    },
+    "lower": {
+      "entry_xyxy": [
+        350,
+        395,
+        1010,
+        650
+      ],
+      "exit_xyxy": [
+        310,
+        355,
+        1050,
+        690
+      ],
+      "static_status_counts": {
+        "unknown": 27,
+        "outside_region": 9,
+        "located": 7
+      },
+      "reasons": {
+        "no plausible grouped substrate": 8,
+        "PCB/crop not fully contained in eligible zone": 9,
+        "located": 7,
+        "crop beyond source": 8,
+        "multiple plausible PCB substrates inside inspection region": 11
+      }
+    },
+    "upper_left": {
+      "entry_xyxy": [
+        330,
+        30,
+        740,
+        300
+      ],
+      "exit_xyxy": [
+        290,
+        0,
+        780,
+        340
+      ],
+      "static_status_counts": {
+        "unknown": 28,
+        "outside_region": 12,
+        "located": 3
+      },
+      "reasons": {
+        "crop beyond source": 19,
+        "PCB/crop not fully contained in eligible zone": 12,
+        "no plausible grouped substrate": 6,
+        "multiple plausible PCB substrates inside inspection region": 3,
+        "located": 3
+      }
+    },
+    "upper_right": {
+      "entry_xyxy": [
+        570,
+        30,
+        1010,
+        325
+      ],
+      "exit_xyxy": [
+        530,
+        0,
+        1050,
+        365
+      ],
+      "static_status_counts": {
+        "located": 11,
+        "unknown": 23,
+        "outside_region": 9
+      },
+      "reasons": {
+        "located": 11,
+        "crop beyond source": 17,
+        "multiple plausible PCB substrates inside inspection region": 6,
+        "PCB/crop not fully contained in eligible zone": 9
+      }
+    }
+  },
+  "ablation": {
+    "off": {
+      "static_status_counts": {
+        "located": 21,
+        "unknown": 15,
+        "outside_region": 7
+      },
+      "candidate_class_frames": {
+        "IC_Fail": 12,
+        "Terminal_pass": 15,
+        "Terminal_Fail": 7,
+        "IC_Pass": 9
+      },
+      "conflicting_candidate_frames": 1,
+      "no_labelled_accuracy_available": true
+    },
+    "localization": {
+      "static_status_counts": {
+        "located": 20,
+        "unknown": 18,
+        "outside_region": 5
+      },
+      "candidate_class_frames": {
+        "IC_Fail": 12,
+        "Terminal_pass": 14,
+        "Terminal_Fail": 6,
+        "IC_Pass": 8
+      },
+      "conflicting_candidate_frames": 0,
+      "no_labelled_accuracy_available": true
+    },
+    "both": {
+      "static_status_counts": {
+        "located": 20,
+        "unknown": 18,
+        "outside_region": 5
+      },
+      "candidate_class_frames": {
+        "IC_Fail": 12,
+        "Terminal_pass": 14,
+        "Terminal_Fail": 6,
+        "IC_Pass": 8
+      },
+      "conflicting_candidate_frames": 0,
+      "no_labelled_accuracy_available": true
+    }
+  },
+  "full_frame_static_statuses": {
+    "unknown": 39,
+    "located": 4
+  },
+  "selected_region": "upper_wide",
+  "selected_lighting_scope": "off",
+  "selection_reason": "Upper diffuse arc has best static eligibility among tested regions; unchanged model pixels and no assumed-neutral correction until physical validation.",
+  "live_entry_frames": 2,
+  "static_entry_frames": 1,
+  "limitations": [
+    "No human physical-state labels; no false accept/reject/accuracy scores.",
+    "1Hz snapshots cannot validate LK flow, dwell time or consecutive live frames.",
+    "Reference FP32 is not compiled/native parity; correction must not be chosen by confidence alone.",
+    "Strong glare and shadows remain; gains cannot recover clipped/occluded component detail."
+  ],
+  "provisional_visual_comparison": {
+    "scope": "agent visual image-level review; provisional, NOT operator-confirmed physical labels or bounding-box ground truth",
+    "review_sha256": "af44565e517568c7b6b86a6bf8717b80da678da43b794e38e3aa05e4e643d1dd",
+    "off": {
+      "eligible": 21,
+      "unreviewed_indices": [],
+      "class_set_disagreement_indices": [
+        30
+      ],
+      "exact_class_set_matches": 20
+    },
+    "localization": {
+      "eligible": 20,
+      "unreviewed_indices": [],
+      "class_set_disagreement_indices": [],
+      "exact_class_set_matches": 20
+    },
+    "both": {
+      "eligible": 20,
+      "unreviewed_indices": [],
+      "class_set_disagreement_indices": [],
+      "exact_class_set_matches": 20
+    }
+  },
+  "study_report_sha256": "05e3fdd58ffe3267ed49b1ae769ca0ff89081dd5c7df15f9928d7f69cca3456f",
+  "predictions_sha256": "96e6b96d7f892684f48fd7324df5bb3571def5ea080adc7a4c7949868ce6f415",
+  "provisional_gains_bgr": [
+    1.0299625468164795,
+    1.0018165439138356,
+    0.9683375104427736
+  ],
+  "reference_assumption": "Glossy turntable diffuse patches presumed neutral, NOT owner-confirmed calibration.",
+  "local_evidence_directory": "local/candidate-evidence/site-study-v2-reviewed",
+  "integration": {
+    "mode": "guarded continuous with bounded60s validation option",
+    "candidate_dashboard_port": 8090,
+    "candidate_udp_ports": [
+      5110,
+      5112
+    ],
+    "original_continuous_guard_sha256": "7f3c822ab3911fd9f3b217a2f90ec82d1ba747ba0ca81e8af7f4b1adbfee7412",
+    "changes_to_guard": "Only add guard-owned worker environment marker; same lease/progress/disk/owned-group cleanup policy.",
+    "live_processes_touched": false
+  },
+  "verification": {
+    "python_suite_passed": 481,
+    "node_suite_passed": 30,
+    "v2_dashboard_node_passed": 25,
+    "region_and_site_python_passed": 59,
+    "frozen_payload_files_verified": 55,
+    "sealed_v1_files_verified": 44,
+    "browser_rendered_review": false,
+    "browser_render_note": "Orca runtime was not running; no application opened over presentation. Actual screen acceptance belongs to live window.",
+    "static_quality_gate": "non-green due to deliberate source snapshots and unrelated concurrent work; not suppressed"
+  },
+  "site_trial_approval": "Offline geometry reviewed for controlled trial only. Not physical/native acceptance. Explicit cutover acknowledgement and shared ownership lock remain required."
+}

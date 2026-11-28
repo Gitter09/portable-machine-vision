@@ -23,6 +23,36 @@ backoff. No region/lighting or streaming-renderer change is included. Existing
 dashboard tabs need to reload to get the new script. The production contract is
 covered by `tests/dashboard.test.cjs` and `tests/recovery.test.cjs`.
 
+## Streaming zone v3 (isolated; not activated)
+
+`candidates/region-lighting-v3` continues sealed v2 with host-side exact-frame
+annotated MJPEG, event-notified latest-only rendering, zero fixed delay between
+successful metadata reads and a local-file-only replay server. The original camera
+preview remains separate; component boxes never move to newer source frames.
+Site zone/model/lifecycle safety stay unchanged. Defaults8091/replay8092 and separate
+candidate-stream session discovery do not permit simultaneous board graphs.
+No production cutover. [Independent testing/limits](../operations/streaming-zone-v3.md).
+
+## Site-reviewed v2 (offline only; controlled live trial pending)
+
+`candidates/region-lighting-v2` integrates site-selected region gating with the
+current continuous lease/ownership/progress/retention policy. First trial preserves
+original model colours after saved-image ablation; identity correction, numerical
+contracts, model and source-frame publication remain unchanged. Candidate UI uses8090
+and a separate heartbeat-aware session root, never reloads current8088/8089 servers.
+Its site config is reviewed for a controlled trial, not physical/native acceptance;
+explicit live acknowledgement and the current shared lock remain mandatory. No live
+source or process was changed. [Offline study/acceptance](../operations/region-lighting-v2-offline.md).
+
+## Isolated region/lighting candidate (not operationally selected)
+
+`candidates/region-lighting-v1` contains independent runtime/host/UI snapshots plus
+region entry/exit gating, fixed neutral-reference correction and explicit model-call
+metrics. It is offline-tested only; no source here, frozen package or live process
+was changed for activation. Candidate ports/session discovery are separate, but
+hardware decoder ownership remains exclusive. See the
+[candidate acceptance page](../operations/region-lighting-candidate.md).
+
 ## Selected operational release
 
 As of2026-11-16, owner-selected default is `portable-vision-production-20261116-r2`.

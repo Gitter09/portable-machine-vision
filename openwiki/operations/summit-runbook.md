@@ -14,6 +14,14 @@ reload; it is not hardware-qualified yet. See [continuous runtime](continuous-ru
 for lifecycle, commands, limits and acceptance steps. The renewal mode below remains
 unchanged and is the existing operational fallback.
 
+## Inspection layout
+
+At the owner's continuous-mode switchover, the existing8088 floating inspection
+header and viewport-height layout were restored, replacing the separate solid
+header/taller image alternative. The performance strip stays in the initial
+presentation viewport. Source files on8088/8089 share this layout; refresh the
+browser if it retains the alternate CSS.
+
 ## One-command Mac start
 
 Complete `MAC_TESTING.md` setup first (native arm64 Python 3.11, Ethernet route,

@@ -1511,3 +1511,120 @@ Entries are appended, never edited, removed, reordered or squashed.
 ## 2026-11-27 - Land dashboard polling contract
 
 - Schedule the next successful live poll without a fixed delay; preserve sequential requests and bounded failure backoff. Add production scheduling and recovery regression coverage.
+
+## 2026-11-16 — Tech summit presenter notes
+
+- Added non-technical and technical first-principles presenter notes under `openwiki/guides/summit-presenter-{nontechnical,technical}.md`, covering build-time preparation and the selected production live pipeline.
+- Documented actual HSV/local-Canny crop, LK/RANSAC pose reuse, feature ROI, native parallel8 packing, MLA packages and exact-frame publication; distinguished video rate, inspection throughput and historical accuracy evidence.
+- Included established industry application categories as proposed customer projects, not implemented demo capabilities. No runtime, SDK, configuration, deployment or board changes.
+
+## 2026-11-16 — Presenter optimisation timeline and timing evidence
+
+- Expanded both summit presenter notes with the recorded ~1.5 to ~15–16 inspections/s development story, including intermediate LUT/sparse-decode, coordinate publication, pose reuse, native packing and feature-ROI milestones.
+- Added technical stage timings and distinguished processing iterations from actual model calls, reciprocal throughput from latency, and isolated MLA execution from unmeasured physical camera-to-display delay. Source measurements come from existing changelog and operational reports; no new hardware measurements or runtime changes.
+
+## 2026-11-16 — First-principles preprocessing teaching guide
+
+- Added `openwiki/guides/summit-preprocessing-deep-dive.md` and linked it from the technical presenter notes. Covers decode/sampling, colour and geometry localisation, morphology/Canny, guarded feature tracking, warp/letterbox, coordinate bookkeeping, numerical conversion, quantisation/LUTs, compiler tiling and native fusion.
+- Explains terminology with everyday analogies, exact selected parameters, failure modes and alternatives. Separates measured rejections from untested engineering trade-offs and explicitly identifies unrecorded parameter-selection rationale.
+- Includes the measured Canny-only/colour-only/hybrid comparison and native kernel alternatives without turning development containment or byte parity into accuracy guarantees. Documentation only; no runtime, SDK, deployment or board changes.
+
+## 2026-11-16 — Remaining-system first-principles teaching guide
+
+- Added `openwiki/guides/summit-system-deep-dive.md`, linked from the technical presenter notes, as the companion to the preprocessing deep dive.
+- Explains hardware/software boundaries, dataset/training/export/compilation, six-head inference and sparse DFL/NMS decoding, transport/frame matching/display, reproducible deployment, lifecycle, performance and evaluation terminology. Includes industrial-application terminology and a directory mapping technical-presenter phrases to explanations.
+- Distinguishes measured choices from general alternatives, recorded training without held-out checkpoint selection from independent validation, and integrity/byte parity from application accuracy and safety qualification. Documentation only; no model, runtime, configuration, SDK, deployment or board changes.
+
+## 2026-11-17 — First Mac M3 private-link board execution
+
+- Completed the first actual macOS27/M3-arm64 offline host-environment install and bounded private-link runs against the portable SiMa board. Frozen portable payload verification (55 files), bundled-wheel installation and `pip check` passed; no system Python, board network, board SDK, service, selected Windows production release or frozen payload was changed.
+- A 60-second restart run with the owner-confirmed IC-missing + terminal-missing specimen completed cleanly, followed by a 300-second run: 5,337 metadata results exactly matched to decoded frames, ~30.00 decoded FPS, zero RTP sequence gaps and no host/worker errors. Native packed-input/six-head/coordinate preflight passed; feature ROI, pose tracking, coordinate-only publishing and C++ `parallel8` were active.
+- The 300-second stream has 2,293 located and 3,044 UNKNOWN frames. It includes IC_Fail candidates in 2,210 frames and Terminal_Fail in 1,957, but also IC_Pass in 153 and Terminal_pass in 598. These are correlated candidate counts only, not physical-state accuracy, pass/fail or false-acceptance metrics; UNKNOWN is not pass. Local evidence and the remaining state-coverage qualification steps are recorded in `openwiki/operations/status.md`.
+
+## 2026-11-17 — Live summit-dashboard receiver connection
+
+- Connected the already-running loopback dashboard at `127.0.0.1:8088` to the Mac/board receiver through its existing auto-discovery bridge. The bridge returned503 before a receiver existed and200 with a discovered receiver identity and live inspection sequence after startup; no dashboard port, board network, service, SDK, model or frozen payload was changed.
+- Owner requested no overall dashboard timer. Started the opt-in `run-summit.py` supervisor with unlimited sequential renewal (`--max-sessions 0`): it remains active until explicit Ctrl+C, but preserves the required300-second bound on every individual board session and renews only after confirmed cleanup. The browser data-source selection remains user-controlled; choose Live receiver rather than simulation. Local process/log state and limitations are recorded in `openwiki/operations/status.md`.
+
+
+## 2026-11-17 - Unobstructed full-height inspection frame
+
+- Moved the inspection title/fullscreen row out of the image overlay and reserved its own space above the complete 16:9 canvas. Removed the desktop viewport-height squeeze; performance metrics now follow below the full frame, including below the fold when necessary.
+- Updated DESIGN.md and the summit runbook. CSS-only change; no live supervisor, board, model or frozen payload changes. Mechanical design scan completed; rendered browser confirmation remains operator-required.
+
+## 2026-11-17 - Isolated uninterrupted-runtime candidate (not activated)
+
+- Added `run-continuous.py` and exact-anchor candidate preparation: verify the frozen55-file payload, adapt only an ignored copy, and leave all active/frozen workers, models, shared SDK and bounded entry points untouched. `--prepare-only` requires no board connection; live launch shares the renewal supervisor ownership lock.
+- Added independent board process-group lease guard (2-second SSH pulses,15-second expiry/EOF stop,8-second graceful cleanup before forced owned-group reaping), worker/receiver progress and low-disk stops. Continuous mode has no overall duration or periodic renewal, but failures stop for review rather than blindly restart.
+- Bounded the candidate JSONL/diagnostic files by rotating three8MiB segments per stream, and receiver timing history to4096 samples. Added atomic host heartbeat/status updates and heartbeat-based dashboard discovery past10 minutes; old bounded discovery is preserved. Dashboard-server reload is deferred to an approved switchover.
+- Offline fixture tests cover lease survival/expiry, host EOF, signal stop, progress/startup stalls, stuck-child cleanup, log rotation, discovery, anchor drift and frozen isolation. Continuous preparation and frozen verification pass. No continuous board run or physical fault/soak acceptance is claimed; the currently running renewal process was not stopped. Added the continuous runbook and updated status/recovery/test references.
+
+## 2026-11-17 - Independent region, lighting and throughput candidate (not activated)
+
+- Added isolated source/UI snapshots under `candidates/region-lighting-v1`, with region-before-model selection, full padded-crop containment, entry/exit hysteresis, stale/gap clearing and rejection of multiple in-zone substrates even during cached tracking. Original camera video/NV12 hashes and inverse source coordinates are preserved. No persistent PCB identity or accuracy claim.
+- Added bounded fixed neutral-reference white-balance calibration, off/localisation/both scopes, before-letterbox correction, camera-free replay/ablation and explicit model-call/loop/receiver/browser rates. Example region and identity gains remain unapproved; no current-venue footage/calibration or board performance qualification was available.
+- Analysed three completed local summit runs: actual model rates8.08/12.02/10.94 per second versus loop rates15.51/15.88/18.56; MLA remains~3.8ms. The existing summit browser's150ms post-fetch delay explains a separate display ceiling below6.67 updates/s. Last completed run has2099 multi-substrate rejections. Historical results are not current-run or labelled-accuracy measurements.
+- Added independent candidate dashboard8089/session discovery, receiver5110/5112, hash verification, explicit later-switchover approval and a bounded supervisor sharing the original ownership lock. No candidate server, SSH/camera/board job or takeover was started. This task does not edit live runtime/frontend/root launchers, shared SDK, production selectors or frozen assets; unrelated concurrent changes remain intact.
+- Verification:39 new Python tests and5 new Node tests pass;25 total dashboard/recovery/candidate Node cases pass. Broader isolated Python environment:460 pass, one missing-onnx failure in an existing SDK test. Frozen portable55-file verification passes unchanged. Synthetic36-frame three-PCB/yellow-cast replay and saved crop overlay checked; it does not establish lighting accuracy uplift or board FPS. Static quality scan remains non-green due to intentional isolated copies and unrelated concurrent findings; browser/site/native/renewal/soak acceptance is deferred. Updated runtime/test/status pages and added candidate operations/rollback instructions.
+
+## 2026-11-17 - Independent loopback dashboard on8089
+
+- Started the current dashboard server on127.0.0.1:8089 for an independent browser, without stopping8088 or the active renewal supervisor. Root, live inspection bridge and stats returned200. Both servers read the same existing receiver; no second board graph or continuous inference switchover was performed. Updated operational status with PID/log paths and loopback-only scope.
+
+## 2026-11-17 - Current-lighting images from existing production receiver
+
+- Owner requested capture from the active production stream. Read only the existing loopback8088 receiver bridge at1Hz for60 attempts: saved43 distinct fresh original-colour1280x720 JPEGs, per-frame metadata/source fingerprints/JPEG hashes, capture audit and a contact sheet under `local/lighting-capture-20261117-063303/`. No new RTSP, SSH, UDP, decoder, board job, camera-setting change, supervisor action or display reload was used.
+- Final17 attempts lacked fresh receiver data; a subsequent read-only bridge status reported `stopped-by-presenter` and no receiver. This capture task did not stop/restart any process or attempt recovery. Before-stat snapshot showed~30.02 decodedFPS, no RTP gaps/host errors; after-stats unavailable, so no continuous no-drop claim.
+- Visually reviewed the contact sheet: three blue PCBs, substantial glossy-plate glare and directional shadows. Originals remain unchanged; JPEG capture is lossy, sampled crop statuses are not accuracy, and whole-frame colour statistics are not white-balance gains. Physical neutral-reference confirmation/calibration is pending. Added capture evidence page/status entry; sealed preprocessing candidate and production remain unmodified by this capture.
+
+## 2026-11-17 - Owner-approved continuous switchover on8088
+
+- Gracefully stopped the old renewal supervisor; its last worker/session stopped with remote exit0 and no worker errors. Confirmed board idle before starting the continuous candidate, preserving decoder exclusivity.
+- Reloaded dashboard8088 for heartbeat-aware long-lived discovery and restored the owner-selected floating inspection header/viewport-height layout shown on the existing production screen.8089 remains a second dashboard reading the same receiver, not a second graph.
+- Started continuous session `continuous-20261117-063604-033319` with worker `--seconds 0`, independent lease guard, exact-frame receiver and all original native preflight checks passing. Initial live bridge returned200,572/572 exact matches,~30.05 decoded FPS, zero gaps/host errors. Current multiple-PCB scene is UNKNOWN due to multiple plausible blue substrates; no detection accuracy claim.
+- A locally generated import cache initially tripped strict frozen verification; removed only that cache, re-verified55 files and then launched successfully. No frozen asset/model/SDK/network/service edits.42 Python and20 JavaScript tests passed. Long-duration/fault/stop-restart qualification is still outstanding. Updated status, continuous/summit runbooks and design record.
+
+## 2026-11-17 - Continuous worker crosses prior300-second boundary
+
+- The same continuous session remained running at335 seconds with no renewal:6387/6387 exact matches,30.00 decoded FPS, zero RTP gaps and no host errors. Saved local switchover-check.json and updated status. This establishes passage beyond the old duration boundary, not long-soak or fault-recovery qualification.
+
+## 2026-11-17 - Site-reviewed region v2 offline completion (no live cutover)
+
+- Completed saved-site analysis on43 hash-verified1280x720 JPEGs: eight-region sweep, off/localisation/both lighting ablation and61 CPU FP32 calls per final study, fixed diagnostic.05/.45/top100. Selected upper diffuse arc entry[360,25,1000,300]/exit[320,0,1040,335]. Static region eligibility21/43 versus4/43 cold full-frame selection is not measured live throughput, inspection yield or accuracy.
+- Kept model colours unchanged for first live trial. Provisional assumed-neutral plate gains[1.02996,1.00182,.96834] reduce eligibility21→20; correction removes one conflicting terminal prediction but loses a visually valid sample. All21 eligible original-colour crops visually reviewed/source-bound: provisional image-level class-set agreement20/21, versus20/20 conditional after correction, NOT owner-confirmed physical accuracy. No threshold/model/HSV tuning or relabelling to fit predictions.
+- Added NEW isolated `candidates/region-lighting-v2`, retaining sealed v1: region worker plus current continuous lease/progress/disk/log-retention policy, guard-only marker for zero-duration workers, bounded first trial and public launcher sharing the ACTIVE supervisor lock. Separate8090 heartbeat-aware candidate dashboard preserves current viewport/floating-header design, reports actual model calls and draws regions only on exact inspection frames. Site config is reviewed for a controlled trial only; explicit live acknowledgement/ownership/busy-board checks still block takeover.
+- Verification:481 Python tests and30 Node tests pass; actual copied v2 dashboard separately passes25 functional DOM/state/rate/recovery tests. Added20 Python integration/site/lease/fixture-HTTP cases and5 v2 Node cases. Test-only ONNX installed into isolated environment, not the ACTIVE host environment; frozen55-file and sealed v1 verification pass unchanged. Numeric packing/tracker snapshots remain byte-identical. Actual screen rendering, native/compiled execution, real flow/FPS, physical states and soak remain live-window acceptance; static quality scan remains non-green due to deliberate snapshots and unrelated concurrent work.
+- No production process/server, camera, decoder, SSH connection, profile, original continuous source, shared SDK, model/native assets or selector was modified/started/stopped during this offline phase. Added sealed candidate evidence/reproduction/cutover/rollback instructions and updated runtime/status/continuous/test pages. Only a planned live validation/cutover window is now required.
+
+## 2026-11-17 - Owner-requested offline quality comparison on8089
+
+- Replaced ONLY the existing secondary8089 webserver (PID93909, exact command/listener ownership checked) with loopback-only static review PID64829 at `http://127.0.0.1:8089/`. Main8088 server and continuous board owner were not signalled; main bridge subsequently returned200/~30.00FPS/no host errors. No camera/board/SSH/new decoder graph or live candidate cutover.
+- Built43 same-source image comparisons under ignored `local/quality-review-8089`: recorded compiled-production metadata versus offline FP32 upper-region replay, full-frame overlays, enlarged PCB crops, overlay toggle and sample30 conflict shortcut. Explicit OFFLINE/backend/selection-state limitations; selection counts are not accuracy or FPS. Original colours/capture files and sealed candidates/frozen assets remain unchanged.
+- Checked150 image asset references, HTTP/image readiness,43-sample navigation, same-source overlay-off behavior and conflict disclosure. Source generator/PID/log retained locally; operational status updated. The live candidate dashboard remains planned for8090 after a separately approved cutover.
+
+## 2026-11-17 - Streaming inspection-zone v3, independent testing only
+
+- Owner explicitly deferred live cutover. Continued sealed v2 as independent `candidates/region-lighting-v3`; v1/v2 and frozen assets remain unchanged. Added continuous host-rendered exact-frame MJPEG with inspection-zone/component overlays, latest-only cache/event-driven receiver notifications and separate original-colour camera preview. Same zone/model/thresholds/guarded lifecycle; UNKNOWN/outside/entry never draw component boxes.
+- Removed the successful-read delay entirely in both v3 viewers (zero fixed delay, one awaited metadata read at a time); retained bounded failure backoff and actual model-call telemetry. Candidate defaults8091, future RTP5120/JSON5122 and separate candidate-stream session discovery. No production frontend or SDK edits.
+- Added local-file-only replay with optional actual CPU FP32 reference inference and explicit OFFLINE labels, no camera/board/SSH access. Synthetic static repeated-image CPU wiring smoke produced entering/located states and up to3 candidate boxes without replay errors; this is not real-motion, accuracy or board-FPS evidence.
+- Verification:491 Python tests and38 Node cases pass, including10 Python/8 Node new real loopback multipart/proxy/cache/freshness/recovery/no-delay cases. Repo quality remains non-green from immutable source snapshots and unrelated/concurrent findings; new stream contract has no incompatible callers. UI detector reports intentionally hidden/src-less reconnecting images; rendered-browser and board/native/physical/flow/FPS/soak acceptance remain pending.
+- Updated runtime/status/tests and independent replay runbook. No current production owner/server, shared decoder, board/camera graph, profile, service, SDK, model/native asset or frozen payload was changed, started, stopped or signalled. Temporary local replay/test servers were cleaned up; no live cutover performed.
+
+## 2026-11-17 - Owner-requested v3 streaming preview on8089
+
+- Replaced only the former static quality-comparison HTTP server PID64829 with isolated v3 dashboard PID52815 on loopback8089. Separate loopback playback8092/PID52792 uses43 saved snapshots and their recorded original-colour FP32 detections; no new inference, real-motion or FPS benchmark. Repeated publications keep the UI visible, not new physical inspections; OFFLINE mode is explicit and model-call telemetry unavailable rather than fabricated.
+- Verified dashboard/metadata readiness and actual v3 stream/proxy wiring via saved playback. Main production8088 returned~30.00FPS,0 RTP gaps and no host errors after startup; its server/continuous owner was not signalled. No board/camera/SSH access, second decoder graph or live cutover. Retained old static assets and local preview source/PID/log records; operational status updated.
+
+## 2026-11-17 - Closed8089 preview only at owner request
+
+- Sent SIGTERM only to verified v3 dashboard PID52815; confirmed8089 has no listener. Production8088 was not signalled and returned200/~30.00FPS/no host errors afterward. Separate offline replay backend8092 was left untouched per the explicit8089-only scope.
+
+## 2026-11-17 - Independent dashboard polling-only experiment
+
+- Added `candidates/dashboard-polling-only` from the production frontend, not region/lighting work. Only successful-read delay changes150ms to0; sequential updates, failure backoff, rendering and safety contracts remain unchanged. Candidate server isolation defaults8093 with repository session discovery.
+- Added offline contract/diff/scheduling/backoff tests:25 Node tests pass (11 production,14 candidate). Documented independent A/B load and freshness checks, single-line future cutover and rollback. No candidate server started; no production source/process, inference pipeline, SDK, model or board change. Live performance acceptance and explicit cutover remain pending.
+
+## 2026-11-18 - Owner-approved polling-only production cutover
+
+- After owner acceptance, promoted only the zero-success-delay guard to production `frontend/recovery.js`; sequential reads and original failure backoff remain unchanged. No region/lighting, crop selector, model, SDK or board changes.
+- Sent SIGTERM only to verified polling candidate PID65234;8093 no longer listens. Production8088/PID8567 and continuous inference were not signalled or restarted. Verified8088 serves the updated JS and receiver reports~29.82FPS/no host errors. Existing dashboard tabs require reload.25 Node tests pass; candidate regression expectations now assert production parity.

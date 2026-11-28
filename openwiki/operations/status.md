@@ -14,10 +14,223 @@ sources:
 
 # Current status
 
+## Historical polling-only cutover — 2026-11-18
+
+Owner accepted the independent trial and requested cutover. Production
+`frontend/recovery.js` now returns0 delay after successful live updates; requests
+remain sequential and failure backoff unchanged. Only verified polling candidate
+PID65234 was sent SIGTERM;8093 no longer listens. Production8088/PID8567 and
+continuous inference were not restarted or signalled.8088 serves the updated JS;
+reload existing dashboard tabs to activate it. Post-change receiver~29.82FPS,
+no host errors.25 Node tests pass. No region/lighting, model, crop or board change.
+Earlier candidate-not-activated entries below are historical.
+
+## Independent dashboard polling-only candidate (not activated)
+
+`candidates/dashboard-polling-only` snapshots production frontend independently
+of all region/lighting work. Only successful-read delay changes150ms→0;
+sequential reads, failure backoff and existing image renderer remain unchanged.
+Candidate server defaults8093; production files/processes, board and models were
+not changed or signalled. No candidate server started or production cutover.
+25 Node tests pass (11 production +14 candidate); live load/FPS acceptance remains
+pending. [Run, A/B checks and single-line cutover](../../candidates/dashboard-polling-only/README.md).
+
+## 8089 preview closed at owner request
+
+Stopped only the verified v3 dashboard PID52815 with SIGTERM;8089 no longer has a
+listener. Production8088 remained reachable (~30.00FPS, no host errors), and was
+not signalled. The separate offline playback backend8092/PID52792 was deliberately
+left untouched because the owner requested closing8089 only. Prior preview details
+below are historical.
+
+## 8089 served isolated v3 streaming UI preview — NOT live inference
+
+Owner requested8089 preview without disrupting production. Replaced ONLY the former
+static quality-comparison server PID64829 with v3 dashboard PID52815, bound to
+`http://127.0.0.1:8089/`, explicitly targeting local playback8092/PID52792.
+Select **Live receiver** to view the clearly labelled OFFLINE replay. Playback uses
+43 saved images/recorded original-colour FP32 predictions, one image/s, repeated
+publications to keep the UI visible; no new model calls, real motion or FPS claim.
+It exercises the actual v3 MJPEG renderer/bridge, not the board zone worker.
+Production8088 and continuous board owner were not signalled; post-start stats show
+~30.00FPS,0 RTP gaps and no host errors. No board/camera/SSH connection or cutover.
+Source `local/preview-streaming-zone-8089.py`; backend records/logs:
+`local/streaming-zone-preview.{pid,log}`; dashboard:
+`local/streaming-zone-8089.{pid,log}`.
+Old static comparison assets remain under `local/quality-review-8089/` for rollback.
+
+## Streaming inspection-zone v3 prepared — no production cutover
+
+Owner requested streaming zone detection and no150ms successful-read guard, with
+independent testing before production. New `candidates/region-lighting-v3` preserves
+sealed v1/v2: exact-frame annotated MJPEG inspection stream, original live preview,
+zero-delay sequential metadata reads (failure backoff retained), actual model-call
+telemetry and optional LOCAL-only offline video/image replay. Candidate defaults8091,
+replay8092; no servers are left running by this task. No production owner/server,
+board/camera/SSH graph or frozen/SDK/model asset was changed or signalled.
+491 Python /38 Node tests pass. Actual optional CPU reference wiring exercised on
+a static repeated-image fixture; this is NOT live motion, precision or board-FPS
+qualification. [Independent test commands and remaining gates](streaming-zone-v3.md).
+
+## 8089 now serves OFFLINE quality comparison, not a live receiver mirror
+
+Owner requested a separate quality-check server on8089. Replaced only the former
+secondary `frontend/serve.py --port 8089` process (PID93909) with a loopback-only
+static comparison server (PID64829; `local/quality-review-8089.pid`, log
+`local/quality-review-8089.log`). Open `http://127.0.0.1:8089/`.
+
+Shows43 SAME-source captured frames: left recorded compiled-production detections,
+right offline FP32 upper-region replay, with full images, enlarged crops, overlay
+toggle and an explicit conflict-review shortcut. Clearly labelled OFFLINE and not
+an accuracy/FPS benchmark: backends and selector state differ. No live candidate
+board graph, lighting change or cutover. Main8088 returned200/~30FPS/no host errors
+after startup; its server and continuous board owner were not signalled. Sealed
+v1/v2 and frozen assets are unchanged. Local generation source:
+`local/build-quality-review.py`; page/data/assets under `local/quality-review-8089/`.
+Older8089-mirror entries below are historical; candidate live dashboard still uses8090.
+
+## Region/lighting v2 — offline complete, awaiting live window
+
+New independent `candidates/region-lighting-v2` combines site-selected upper-region
+inspection with the current guarded continuous lifecycle and accurate model-call
+telemetry.43 saved JPEGs/eight zones/three lighting modes evaluated; all21 eligible
+baseline crops visually reviewed. First live trial keeps original model colours:
+provisional white balance reduces eligibility21→20 without established independent
+accuracy benefit. Selected entry `[360,25,1000,300]`, exit `[320,0,1040,335]`.
+
+481 Python /30 Node tests pass; frozen55 files and sealed v1 remain unchanged.
+Candidate dashboard defaults8090 because8088/8089 are occupied. No active process,
+server, camera, board, profile, SDK or selector changed by this offline phase.
+Only controlled native/physical/flow/FPS/screen acceptance now needs a live cutover
+window. Site config is geometry-reviewed for a trial, not production acceptance;
+explicit acknowledgement and shared ownership lock still prevent takeover.
+[Decisions, evidence, commands and rollback](region-lighting-v2-offline.md).
+
+## Production receiver lighting capture — 2026-11-17 06:33 UTC
+
+Owner-authorised read-only host HTTP sampling saved43 original-colour1280x720
+JPEGs plus per-frame metadata/hashes and a contact sheet under
+`local/lighting-capture-20261117-063303/`. No new camera/board graph, runtime change
+or display reload. Final17 attempts lacked fresh receiver data; the subsequent
+bridge status reported `stopped-by-presenter` / receiver unavailable. This task
+did not stop or restart anything. Images are now available for offline lighting/
+region review; calibration approval remains pending. See
+[capture evidence and limitations](lighting-capture-20261117.md).
+
+## Region / lighting candidate — independent, NOT activated
+
+Owner-authorised isolated development is under `candidates/region-lighting-v1`:
+region-before-model gating, fixed neutral-reference colour correction, accurate
+model-call telemetry, separate candidate dashboard/replay and bounded launch/renewal.
+No board/camera connection or display restart was made by this task. Example zone
+and identity gains remain unapproved; real current-lighting footage and a planned
+switchover/board acceptance are still required. Frozen portable55-file verification
+passes unchanged. See [candidate evidence and limits](region-lighting-candidate.md).
+
 **Read this before touching the board.** It records state that is not derivable
 from the code, and the drift that has already bitten once.
 
-Last updated: 2026-11-16.
+Last updated: 2026-11-17.
+
+## Historical continuous receiver trial on dashboard8088 — 2026-11-17
+
+Owner approved actual switchover. Stopped renewal supervisor PID22067 with SIGINT:
+its final job `summit-1794897098179827000` recorded session/worker stopped, remote
+exit0, no worker errors; read-only board inspection confirmed no occupied graph.
+Reloaded dashboard8088 with heartbeat-aware discovery and restored the owner's
+selected floating-title/viewport-height UI (the taller solid-header alternate is
+reverted). Existing8089 server remains available but shares the same live receiver.
+
+Started `run-continuous.py` in a detached expect terminal, with private prompt-once
+authentication. Trial session: `local/runs/continuous-20261117-063604-033319/`;
+local launcher PID/log: `local/continuous-launcher.pid` and
+`local/runs/continuous-launcher.log`. Remote command uses `continuous_guard.py`
+and worker `--seconds 0`, with no duration-based renewal. Dashboard8088 bridge
+returned200 and572/572 exact matches, about30.05 decoded FPS,0 RTP gaps/errors
+at the first live check; heartbeat age under1s. Current multi-PCB scene reports
+UNKNOWN (`multiple plausible blue substrates`), not a pass or a claim of detection
+accuracy. Safety heartbeat/progress/disk stops remain in force.
+
+The first launch refused frozen verification due to a locally generated Python
+cache directory from a read-only inspection import; removed only that cache and
+re-verified all55 frozen files before successful launch. No frozen asset edits,
+network/SDK/service changes or broad process kills. The same session subsequently
+passed335s without renewal:6387/6387 exact matches,30.00 decoded FPS,0 RTP gaps and
+no host errors (`switchover-check.json`). >10min discovery and physical fault/
+stop-restart qualification remain to be observed.
+
+## Separate dashboard server on8089 — 2026-11-17
+
+Started the current dashboard code on `http://127.0.0.1:8089` for the owner's
+independent browser, leaving8088 and the existing renewal supervisor untouched.
+Root page, live inspection bridge and stats returned200. Both dashboards consume
+the same receiver; no second camera/MLA graph or continuous inference switchover
+was started. Local server PID/log: `local/dashboard-8089.pid` and
+`local/runs/dashboard-8089.log`. Browser must explicitly select Live receiver.
+The server is loopback-only (same Mac), not an external-device endpoint.
+
+## Continuous candidate prepared without live switchover — 2026-11-17
+
+Added opt-in `run-continuous.py`: prepares a separate ignored candidate from the
+verified frozen payload, with no overall duration, independent board lease guard,
+explicit-owned-process cleanup, stall/disk guards, rotating diagnostic logs and
+bounded timing history. Dashboard discovery now supports fresh continuous heartbeats
+past10 minutes, but the existing server needs one reload at eventual switchover.
+The shared supervisor lock prevents accidental overlap with renewal in this checkout.
+Preparation/offline subprocess tests do not access the board or signal the active
+supervisor. **Continuous mode has not been started or hardware-qualified.** Existing
+bounded renewal remains unchanged. See [candidate runbook](continuous-runtime.md).
+
+## First Mac M3 private-link board validation — 2026-11-17
+
+The owner-operated M3 Air (macOS27.0, native arm64 CPython3.11) completed the
+first actual offline package installation and private-Ethernet board runs.
+`deployment/portable-v1/verify.py` passed all55 frozen files; bundled Mac wheels
+installed into the ignored `local/host-env` and `pip check` passed. The Mac selected
+Ethernet `en5` / receiver `192.168.1.50`; the board was reached at
+`192.168.1.20`. No board networking, SDK, service, release or frozen-package files
+were changed.
+
+A first bounded60s no-specimen smoke completed with0 host errors,0 RTP sequence
+gaps and1347/1347 exact frame matches. With the owner-confirmed **IC_Fail +
+Terminal_Fail** specimen then present, a60s restart run completed cleanly
+(1007 results,1007 exact matches,30.02 host decoded FPS,0 gaps/errors), followed
+by a bounded300s run (5337 results,5337 exact matches,30.00 host decoded FPS,
+0 gaps/errors). The300s worker recorded2293 located and3044 UNKNOWN frames,
+17.73 processing iterations/s; it exited0 and released the decoder. Native
+preflight passed packed-byte, all-level, six-head and box-coordinate checks with
+C++ `parallel8`; feature ROI, pose tracking and coordinates-only publication were
+active.
+
+For the declared both-missing physical state, the300s result stream contained
+IC_Fail candidates in2210 frames and Terminal_Fail candidates in1957; unwanted
+IC_Pass and Terminal_pass candidates also occurred in153 and598 frames,
+respectively. These are correlated candidate-frame counts, not independently
+annotated accuracy, pass/fail, or false-acceptance rates. UNKNOWN remains not-pass.
+Evidence is local-only under
+`local/runs/portable-vision-mac-link-20261116-v1-20261117-051302-443793/` (restart)
+and `...-051433-270245/` (300s). Repeat known both-present and IC-missing/
+terminal-present states, varied rotations/positions and occlusion before any
+physical-state acceptance claim.
+
+## Summit dashboard connected to live Mac receiver — 2026-11-17
+
+The existing loopback dashboard at `http://127.0.0.1:8088` was reachable and its
+live bridge changed from503 (no receiver) to200 after the Mac summit supervisor
+started. It auto-discovered the new receiver session and returned receiver identity
+`6c559230fc35149a7551` with live inspection sequence data; no dashboard port or
+board configuration was changed. `local/runs/summit-supervisor.log` and
+`local/summit-supervisor.pid` retain the local supervisor record.
+
+Owner requested no overall presentation timer. `run-summit.py` is therefore running
+with `--max-sessions 0`: it renews sequentially until explicit Ctrl+C, rather than
+having a global end time. Each board child remains necessarily bounded to300s and
+is renewed only after confirmed cleanup; this hardware-safety limit was not removed.
+The visible dashboard must have **Settings → Data source → Live receiver** selected
+if its browser retains the default simulation selection. Orca desktop automation
+was unavailable on this Mac session, so that browser-only selection was not
+programmatically verified. Do not start another launcher/capture graph while this
+supervisor owns the board.
 
 ## Summit dashboard recovery candidate (offline validated)
 
