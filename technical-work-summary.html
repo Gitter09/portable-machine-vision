@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Technical summary of an edge machine-vision inspection system: detection quality, preprocessing, performance and deployment.">
+  <title>Portable Machine Vision — Technical Work Summary</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eeefed; color: #222; font-family: Calibri, Aptos, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.36; }
+    main { width: 210mm; min-height: 297mm; margin: 24px auto; padding: 17mm 19mm; background: #fdfcf9; }
+    h1 { margin: 0 0 3mm; font-size: 23pt; line-height: 1.12; font-weight: 600; letter-spacing: -.45px; }
+    .subtitle { margin: 0 0 5mm; color: #555; font-size: 10.5pt; }
+    .intro { margin: 0 0 5mm; }
+    h2 { margin: 5mm 0 2mm; padding-bottom: 1.3mm; border-bottom: 1px solid #d4d5d2; font-size: 12pt; font-weight: 700; color: #293e50; }
+    p { margin: 0 0 2mm; }
+    ul { margin: 0; padding-left: 4.7mm; }
+    li { margin: 0 0 2mm; padding-left: .5mm; }
+    strong { font-weight: 700; }
+    .note { margin-top: 3mm; font-size: 9.4pt; color: #555; }
+    footer { margin-top: 5mm; padding-top: 3mm; border-top: 1px solid #d4d5d2; font-size: 9.5pt; color: #555; }
+    section { break-inside: avoid; }
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; background: #fdfcf9; }
+      main { margin: 0; min-height: 0; width: 100%; box-shadow: none; break-after: auto; page-break-after: auto; }
+      main > :last-child { margin-bottom: 0; break-after: auto; page-break-after: auto; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @media screen and (max-width: 820px) { main { width: auto; min-height: 0; margin: 0; padding: 28px 24px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Portable Machine Vision</h1>
+    <p class="intro">Built and optimized a camera-based inspection system for missing ICs and screw terminals on a rotating PCB plate. The system runs on a single SiMa Modalix edge accelerator, with a host application for viewing and inspection decisions. Work covered dataset preparation, model training and export, INT8 compilation, runtime integration and deployment.</p>
+  </header>
+
+  <section>
+    <h2>Detection quality and model validation</h2>
+    <ul>
+      <li>Reworked full-frame detection into a <strong>PCB-localized crop pipeline</strong> and retrained for that input geometry. The compiled full-frame baseline measured <strong>78.1% precision / 91.9% recall</strong> on historical test images. On a separate historical validation set, the compiled crop model measured <strong>95.1% / 93.5%</strong>, and its FP32 counterpart measured 95.2% precision and recall. These are not a same-set before/after comparison or live accuracy estimates.</li>
+      <li>Kept training, calibration and serving geometry consistent through deterministic resize/padding, label-coordinate transforms and reverse mapping to the source image. Preserved source lineage, reviewed transferred annotations and excluded validation images from calibration.</li>
+      <li>Compared FP32 and compiled outputs on identical inputs to isolate quantization effects. Retained missed detections and localization failures in the report rather than changing the scoring rules.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Preprocessing correctness and accelerator integration</h2>
+    <ul>
+      <li>Traced incorrect detections to <strong>two tensor-layout faults</strong>: input packing did not match compiler tiles, and output decoding used logical dimensions instead of physical tile dimensions. Repaired both without retraining; native detections then agreed with independent decoding within <strong>0.473 pixels</strong> on captured verification frames.</li>
+      <li>Derived layout configuration from compiled-model metadata and added consistency checks. Used captured intermediate buffers, byte-level comparisons and an independent software decoder to separate model errors from integration errors.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Performance on constrained hardware</h2>
+    <ul>
+      <li>Profiled the whole pipeline: accelerator inference took about <strong>3.8 ms</strong>, while the reference input/output conversions together took about 205 ms. Replaced expensive conversions with exact lookup-table packing and sparse output decoding, then reduced repeated localization and image-publication work.</li>
+      <li>Implemented a fused <strong>C++ input kernel</strong> for colour conversion, quantization and compiler-tile packing. Live input preparation fell from <strong>8.92 ms to 3.81 ms</strong> (57% lower), with byte-identical outputs on 31 reviewed inputs.</li>
+      <li>Restricted feature extraction to PCB bounds while preserving exactly the same ordered feature points on 31 audited frames. Controlled board timing fell from <strong>81.05 ms to 2.46 ms</strong> (97% lower; ~33× faster). Live full-refresh feature extraction fell from <strong>93.03 ms to 4.31 ms</strong>.</li>
+      <li>Reduced combined input conversion and packing from <strong>209.47 ms to 10.59 ms</strong>, and combined output unpacking and decoding from <strong>246.46 ms to 13.52 ms</strong> in the initial optimization pass. Fused operations preserved reference outputs rather than dropping required work.</li>
+      <li>Across successive optimizations, including guarded pose reuse and removing board-side JPEG publication, throughput rose from <strong>1.65 to 15.95 actual model inspections/s</strong> (~9.7×). This reduced the <strong>amortized inspection cycle from ~606 ms to ~63 ms</strong> (~90% lower), calculated from whole-run throughput.</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

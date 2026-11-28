@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How we built a portable PCB inspection station, debugged its accelerator at the byte level, and paired every prediction with the frame that produced it.">
+<title>Portable machine vision | Harshit Singh</title>
+<style>
+:root{color-scheme:dark;--ground:#101010;--paper:#f4f4f4;--muted:#aaa;--rule:#343434;--fg:var(--paper);--border:#646464;--surface:#191919;--accent:#aebfde;--flow:#202c41;--host:#28252f;font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--ground);color:var(--paper)}
+*{box-sizing:border-box}body{margin:0}.page{max-width:1040px;margin-inline:auto;padding:48px clamp(20px,5vw,56px) 64px}header,section{border-bottom:1px solid var(--rule);padding-bottom:28px;margin-bottom:34px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.16;margin-bottom:16px;max-width:25ch}h2{font-size:1.18rem;line-height:1.35;margin-bottom:12px}h3{font-size:1rem;margin:22px 0 8px}p,li,figcaption{color:var(--muted);max-width:68ch}p+p{margin-top:12px}strong,code{color:var(--paper)}code{overflow-wrap:anywhere}.byline,figcaption{font-size:.87rem}.byline{margin-top:14px}nav ul{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0;margin:20px 0 0;list-style:none}a{color:inherit;text-underline-offset:.24em}a:hover{color:var(--ground);background:var(--paper);text-decoration:none}:focus-visible{outline:2px solid var(--paper);outline-offset:4px}::selection{background:var(--paper);color:var(--ground)}figure{margin-block:22px}svg{display:block;width:min(100%,540px);height:auto}svg text{fill:var(--fg);font-size:15px;text-anchor:middle}svg .label{fill:var(--accent);font-size:13px}svg rect{fill:var(--surface);stroke:var(--border);rx:5px}svg rect.vision{fill:var(--flow)}svg rect.host{fill:var(--host)}svg .wire{fill:none;stroke:var(--muted);stroke-width:1.4}svg marker path{fill:var(--muted)}figcaption{margin-top:9px}table{border-collapse:collapse;width:100%;margin-block:16px;color:var(--muted);font-size:.89rem}caption{text-align:left;color:var(--paper);margin-bottom:6px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;overflow-wrap:anywhere}th{color:var(--paper)}td:last-child,th:last-child{padding-right:0}footer{color:var(--muted);font-size:.87rem}@media(max-width:700px){.page{padding-top:26px}nav ul{gap:6px 16px}}
+details{margin-top:16px}summary{cursor:pointer;text-decoration:underline;text-underline-offset:.24em}details p:first-of-type,.takeaway{margin-top:12px}
+</style>
+</head>
+<body><div class="page">
+<header>
+<h1>Portable machine vision</h1>
+<p class="lede">Our detector drew convincing boxes around the wrong places. The model weights weren’t the problem: the accelerator was reading the right pixels in the wrong order.</p>
+<p class="byline">5 minute read</p>
+<nav aria-label="Article sections"><ul><li><a href="#architecture">architecture</a></li><li><a href="#compiler">compiler</a></li><li><a href="#geometry">geometry</a></li><li><a href="#performance">performance</a></li><li><a href="#qualification">qualification</a></li></ul></nav>
+</header>
+<main><article aria-label="Portable machine vision case study">
+<section id="architecture">
+<h2>Keep the video live. Match findings to the right frame.</h2>
+<p>We built a portable station that looks for missing chips and screw terminals on a rotating circuit board. One SiMa Modalix board runs the detector. The host shows the evidence; an ambiguous view stays <strong>unknown</strong>.</p>
+<figure>
+<svg viewBox="0 0 420 350" role="img" aria-labelledby="runtime-title runtime-desc">
+<title id="runtime-title">Live video and inspection data paths</title><desc id="runtime-desc">The camera stream splits on Modalix. Compressed video is forwarded to the host while the hardware decoder feeds a latest-only inference worker. The host presents continuous video and joins inspection coordinates only to the source frame with a matching pixel hash.</desc>
+<defs><marker id="runtime-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+<g class="wire" marker-end="url(#runtime-arrow)"><path d="M210 48V81H112V104"/><path d="M210 48V81H308V104"/><path d="M112 148V193"/><path d="M308 148V193"/><path d="M112 237V292H151"/><path d="M308 237V292H269"/></g>
+<rect x="100" y="4" width="220" height="44"/><text x="210" y="32">RTSP / H.264 camera</text>
+<rect class="vision" x="18" y="104" width="188" height="44"/><text x="112" y="122">Compressed relay</text><text class="label" x="112" y="139">original video</text>
+<rect class="vision" x="214" y="104" width="188" height="44"/><text x="308" y="122">Latest-frame MLA</text><text class="label" x="308" y="139">boxes + source hash</text>
+<rect class="host" x="18" y="193" width="188" height="44"/><text x="112" y="221">Decode and cache</text>
+<rect class="host" x="214" y="193" width="188" height="44"/><text x="308" y="221">Receive metadata</text>
+<rect class="host" x="151" y="269" width="118" height="46"/><text x="210" y="298">Exact join</text>
+<text class="label" x="210" y="339">Overlay on the inspected frame only</text>
+</svg>
+<figcaption>Fig. 1 — The host can keep showing live video even when no frame is ready for inspection. The overlay has a stricter requirement: matching pixels.</figcaption>
+</figure>
+<p>Relaying the camera’s compressed video separately means the preview doesn’t wait for inference. The worker takes the newest decoded frame and drops older ones rather than building a backlog.</p>
+<p>On a rotating board, a correct box drawn one frame late can point at the wrong component. The worker sends each result with a hash of the decoded image. The host joins it to the exact pixels in its cache, or shows no overlay.</p>
+</section>
+<section id="compiler">
+<h2>Replay the bytes, not the camera</h2>
+<p>The first full-frame build returned detections that looked plausible but had wrong geometry. We captured what went into and came out of the accelerator. Replaying two captured inputs reproduced the outputs byte for byte. Now we could change one thing at a time.</p>
+<figure>
+<svg viewBox="0 0 420 243" role="img" aria-labelledby="pack-title pack-desc">
+<title id="pack-title">Compiler layout and decoding boundaries</title><desc id="pack-desc">RGB input is quantized and packed in compiler physical tiles before the accelerator. The accelerator emits six packed heads. Postprocessing reads scores before gathering box distributions, then maps boxes to camera space.</desc>
+<defs><marker id="pack-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+<g class="wire" marker-end="url(#pack-arrow)"><path d="M200 39H220"/><path d="M310 61V101"/><path d="M220 124H200"/><path d="M110 147V183"/><path d="M200 205H220"/></g>
+<rect x="20" y="17" width="180" height="44"/><text x="110" y="45">RGB model input</text>
+<rect class="vision" x="220" y="17" width="180" height="44"/><text x="310" y="35">Quantize to INT8<tspan x="310" dy="17">and pack tiles</tspan></text>
+<rect class="vision" x="220" y="101" width="180" height="46"/><text x="310" y="130">Modalix MLA</text>
+<rect class="vision" x="20" y="101" width="180" height="46"/><text x="110" y="130">Six packed heads</text>
+<rect x="20" y="183" width="180" height="44"/><text x="110" y="201">Filter scores<tspan x="110" dy="17">then decode DFL</tspan></text>
+<rect x="220" y="183" width="180" height="44"/><text x="310" y="201">Boxes in camera<tspan x="310" dy="17">coordinates</tspan></text>
+</svg>
+<figcaption>Fig. 2 — Logical tensor shapes say what values mean. Compiler tiles say where those values live in memory. Both contracts must match.</figcaption>
+</figure>
+<ol>
+<li><strong>Fix the input.</strong> The producer packed tiles as <code>[32,128,3]</code>; the compiler expected <code>[1280,64,3]</code>. About 79% of bytes landed in the wrong place. Repacking the same pixels restored meaningful scores without changing the weights.</li>
+<li><strong>Fix the output.</strong> One box head had 160 logical rows but just two per physical tile. Correcting the tile dimensions brought eight native detections within 0.473 pixels of an independent decode.</li>
+</ol>
+<p class="takeaway">The permanent fix was to derive the runtime layout from compiler metadata and reject mismatches before running the graph.</p>
+<details><summary>Model export and INT8 details</summary>
+<p>The 1280-square YOLO11n exposes six raw ONNX heads: boxes and classes on 160, 80 and 40 grids. Boxes use 16 distribution bins per side. Moving decode outside the graph followed custom in-graph trials below 1 fps; those trials don’t represent the complete vendor-optimized path.</p>
+<p>Correct layout doesn’t make INT8 equivalent to FP32. In one historical build, two coarse class heads couldn’t represent a sigmoid score above 0.5. A later crop-model replay lost a missing-terminal prediction after compilation.</p>
+</details>
+</section>
+<section id="geometry">
+<h2>Give the model more board and less background</h2>
+<p>We used the blue substrate to find the board, then refined its outline using nearby edges. The worker warps the chosen crop for inference and maps the boxes back to camera coordinates. If two candidates look plausible or the crop falls outside the image, the worker can decline to inspect it.</p>
+<p><strong>The old weights failed on the enlarged crops.</strong> Changing the crop changed the apparent size of the components, so we trained a crop-specific model. We labelled empty footprints as evidence of absence; a missing detection is not the same thing.</p>
+<details><summary>Training, calibration and pose tracking</summary>
+<p>We reviewed 90 source views, produced 450 training images and trained for 100 epochs. Three FP32 export comparisons put the maximum coordinate difference at about 0.000244 model pixels. INT8 calibration used the 90 base training views, not augmented copies or evaluation images.</p>
+<p>Between full localizations, pyramidal Lucas–Kanade flow tracks PCB corners. Forward/backward checks and RANSAC discard unreliable correspondences. The tracker reuses geometry, never a component verdict; age, motion and appearance checks bound reuse.</p>
+</details>
+</section>
+<section id="performance">
+<h2>The model took 4 ms. The pipeline was slow.</h2>
+<p>Profiling shifted our attention from the accelerator to the CPU work before and after it. Three changes removed work instead of changing the detector:</p>
+<ul>
+<li><strong>Pack directly.</strong> An eight-thread C++ kernel uses a byte lookup table to reorder, quantize and pack pixels without materializing a normalized image.</li>
+<li><strong>Filter before decoding.</strong> Read class scores first and fetch box logits only for candidates above the existing cutoff.</li>
+<li><strong>Search fewer pixels.</strong> Seed tracking corners inside the PCB mask’s bounds with an eight-pixel halo. On 31 recorded frames, the ordered points were identical and seeding fell from 81.05 to 2.46 ms. Full localization still sees the entire image.</li>
+</ul>
+<table>
+<caption>Recorded throughput milestones</caption>
+<thead><tr><th scope="col">Trial</th><th scope="col">Rate</th></tr></thead>
+<tbody>
+<tr><td>Crop baseline · all iterations located</td><td>1.65/s</td></tr>
+<tr><td>Optimized live run · 974 model calls</td><td><strong>15.95/s</strong></td></tr>
+<tr><td>Same run · host-decoded video</td><td>30.03 fps</td></tr>
+</tbody></table>
+<p>All 974 results matched a source frame at arrival. These were sequential live trials, not an identical-frame benchmark. The video rate is not the model rate, and neither measures exposure-to-screen latency.</p>
+</section>
+<section id="qualification">
+<h2>What the numbers don’t prove</h2>
+<p>The compiled model achieved <strong>95.08% precision and 93.55% recall</strong> on 62 reviewed boxes. Those are box-level results on 31 located historical views, not a factory acceptance rate. One of 32 views couldn’t be cropped, and a separate live trial still produced unwanted present-class candidates.</p>
+<details><summary>Replay counts and deployment checks</summary>
+<table>
+<caption>Historical crop replay · match IoU 0.50</caption>
+<thead><tr><th scope="col">Path</th><th scope="col">True positives</th><th scope="col">False positives</th><th scope="col">False negatives</th></tr></thead>
+<tbody><tr><td>FP32</td><td>59</td><td>3</td><td>3</td></tr><tr><td>Compiled</td><td>58</td><td>3</td><td>4</td></tr></tbody>
+</table>
+<p>The replay used confidence 0.05 and NMS IoU 0.45. Source recordings overlap with development material. Independent specimens, varied lighting and rotation, and a part-level decision policy are still needed.</p>
+<p>The release pins the model, library and runtime together and checks their identities before taking the shared decoder. Offline host dependencies cover Windows and Apple Silicon. A guarded continuous trial passed 335 seconds with 6,387 exact frame matches and no reported RTP gaps or host errors; that is not a soak test.</p>
+</details>
+<p class="takeaway">The design decision I’d keep: make every finding traceable to its pixels, from the browser overlay back to the bytes the accelerator read.</p>
+</section>
+</article></main>
+<footer>Harshit Singh · Portable machine vision</footer>
+</div></body>
+</html>
