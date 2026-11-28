@@ -128,6 +128,6 @@ test("invalid HTTP and JSON responses reject without disabling future polling", 
 });
 test("reconnect backoff stays bounded even after long outages", () => {
   const h = helpers();
-  assert.equal(h.retryDelay(0), 150);
-  assert.equal(h.retryDelay(1000), 3000);
+  assert.equal(h.retryDelay(0), 0);
+  assert.deepEqual([1, 2, 3, 4, 5, 1000].map(h.retryDelay), [300, 600, 1200, 2400, 3000, 3000]);
 });

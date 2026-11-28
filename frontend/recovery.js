@@ -105,6 +105,7 @@
     return `${result.receiver_id || "receiver"}:${result.image_url}:${result.sequence}:${result.received_unix}`;
   }
   function retryDelay(failures) {
+    if (failures === 0) return 0;
     return Math.min(3000, 150 * 2 ** Math.min(failures, 5));
   }
   globalThis.VisionRecovery = Object.freeze({

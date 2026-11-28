@@ -15,6 +15,14 @@ sources:
 
 # Portable runtime
 
+## Dashboard polling-only change (production)
+
+Production `frontend/recovery.js` schedules the next live polling tick without an
+extra delay after success. Reads remain sequential and failures retain bounded
+backoff. No region/lighting or streaming-renderer change is included. Existing
+dashboard tabs need to reload to get the new script. The production contract is
+covered by `tests/dashboard.test.cjs` and `tests/recovery.test.cjs`.
+
 ## Selected operational release
 
 As of2026-11-16, owner-selected default is `portable-vision-production-20261116-r2`.

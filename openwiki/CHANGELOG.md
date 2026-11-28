@@ -1507,3 +1507,7 @@ Entries are appended, never edited, removed, reordered or squashed.
 ## 2026-11-27 - Mac continuous SSH fallback
 
 - Added a source-bound native transport fallback only for macOS EHOSTUNREACH in the generated continuous candidate. SSH host-key pinning and authentication remain unchanged; the frozen package is untouched. Live launcher smoke matched 619/619 inspection results at about 30 decoded FPS with no host errors or RTP gaps.
+
+## 2026-11-27 - Land dashboard polling contract
+
+- Schedule the next successful live poll without a fixed delay; preserve sequential requests and bounded failure backoff. Add production scheduling and recovery regression coverage.

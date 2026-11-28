@@ -184,6 +184,19 @@ test("manual-intervention safety stops are shown instead of promising a restart"
   );
   assert.match(get("emptyText").textContent, /cleanup could not be confirmed/);
 });
+test("successful live ticks finish before scheduling a zero-delay successor", async () => {
+  const timers = [];
+  const { run } = app({ setTimeout: (fn, delay) => timers.push({ fn, delay }) });
+  timers.length = 0;
+  run("source='live';globalThis.releaseTick=null;liveTick=()=>new Promise(resolve=>{releaseTick=resolve})");
+  const pending = run("tick()");
+  assert.equal(timers.length, 0);
+  run("failures=0;releaseTick()");
+  await pending;
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].delay, 0);
+  assert.equal(timers[0].fn.name, "tick");
+});
 test("source switch cancels old inspection results before they can draw", async () => {
   let release;
   const fetch = () =>
