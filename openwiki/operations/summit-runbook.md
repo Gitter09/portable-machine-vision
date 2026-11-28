@@ -4,7 +4,41 @@
 
 This is a recovery-enabled **candidate**, not a production or Mac/board qualification. Offline HTTP fault injection, browser-state logic and supervisor-policy tests run without the board. Real video pairing, Mac permissions, fullscreen rendering, multiple renewal cycles and extended stability must pass onsite before relying on unattended renewal. Frozen `deployment/portable-v1` remains hash-identical; no board services or models were changed.
 
-## Two terminals, one dashboard URL
+## Uninterrupted candidate (separate opt-in)
+
+`run-continuous.py --prepare-only` builds an isolated heartbeat-guarded candidate
+without touching an active run. It removes periodic duration stops only in the
+candidate, bounds logs/receiver timing memory and supports long-lived dashboard
+discovery. Switching still requires one controlled stop/start and dashboard-server
+reload; it is not hardware-qualified yet. See [continuous runtime](continuous-runtime.md)
+for lifecycle, commands, limits and acceptance steps. The renewal mode below remains
+unchanged and is the existing operational fallback.
+
+## One-command Mac start
+
+Complete `MAC_TESTING.md` setup first (native arm64 Python 3.11, Ethernet route,
+offline dependencies and private `config/portable-link.json`). From the repository
+root, run:
+
+```sh
+./start-inspection.sh
+```
+
+The script checks the configured board's SSH port, reuses a dashboard already
+responding on loopback8088 or starts one itself, opens the browser, then runs the
+guarded continuous inspection launcher with an interactive password prompt. It
+never kills/replaces a process occupying8088. The runner's shared ownership lock
+and board busy checks refuse a duplicate inspection owner; on refusal, inspect the
+existing run rather than killing processes. Ctrl+C in this terminal requests
+cleanup of the exact owned board worker. If this script started the dashboard, it
+stops that dashboard on exit; a pre-existing dashboard is left untouched. Choose
+**Settings → Data source → Live receiver** if the dashboard is not already on that
+source. This is an operator-started workflow, not autostart or Mac/board fault
+recovery.
+
+Do not start a second camera feed or inference launcher.
+
+## Two terminals, one dashboard URL (manual fallback)
 
 Complete `MAC_TESTING.md` setup first (native arm64 Python 3.11, Ethernet route, offline dependencies). Do not start a second camera feed or inference launcher.
 

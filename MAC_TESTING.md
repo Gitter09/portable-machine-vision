@@ -33,7 +33,16 @@ settings were changed by this work. Configure Mac ETHERNET adapter manually:
 - Subnet255.255.255.0
 - Router/DNS blank for this link
 
-If Wi-Fi uses same subnet, disable it while testing or resolve route conflict.
+For the site link that must coexist with Wi-Fi, use USB Ethernet `10.77.42.50`
+with mask `255.255.255.0` and router blank, and set `board.host` to `10.77.42.20`
+in the private profile. The board's systemd-networkd drop-in adds that static
+address with DHCP off while preserving its camera and management addresses.
+Check `route -n get 10.77.42.20` selects Ethernet. If SSH works but the Python
+launcher reports `No route to host`, check macOS Privacy & Security → Local
+Network for the app launching Python, then retry from Mac Terminal.
+
+For the original camera-subnet setup, if Wi-Fi uses the same subnet, disable it
+while testing or resolve the route conflict.
 Never overwrite existing camera/board IP blindly. Check:
 
 ```sh
@@ -41,8 +50,10 @@ ping -c 3 192.168.1.20
 route -n get 192.168.1.20
 ```
 
-Route should be Ethernet adapter, NOT Wi-Fi. Application detects/rejects a known
-Wi-Fi route. Address examples are operator configuration, not code constants.
+Route should be Ethernet adapter, NOT Wi-Fi. If Wi-Fi has the board's own IP,
+even a successful ping or SSH port check can be the Mac answering itself. Turn
+Wi-Fi off temporarily and recheck the route before launching. Address examples
+are operator configuration, not code constants.
 
 ## 3. Install host environment OFFLINE inside clone
 
@@ -106,6 +117,17 @@ Check known both-present, IC-missing/terminal-present, both-missing specimens,
 several rotations/positions and temporary occlusion. Do not infer production
 accuracy from smooth streaming alone. Existing diagnostic confidence.05 is not
 an independently qualified production decision threshold.
+
+## One-command dashboard and continuous inspection
+
+With the host environment and private `config/portable-link.json` in place, run
+`./start-inspection.sh` from Mac Terminal. It checks the Ethernet route before
+checking SSH, opens the loopback dashboard, and prompts for the board password.
+Select **Settings → Data source → Live receiver** if needed. Run for at least 60
+seconds with a known specimen, then Ctrl+C and check the newest continuous run's
+session, worker and receiver evidence as above. See the
+[continuous runtime runbook](openwiki/operations/continuous-runtime.md) for cleanup
+and link-loss behavior.
 
 ## Summit dashboard and optional session renewal
 

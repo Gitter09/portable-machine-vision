@@ -1488,3 +1488,22 @@ Entries are appended, never edited, removed, reordered or squashed.
 - Added opt-in `run-summit.py` sequential bounded-session renewal through the unchanged verified launcher. Includes a per-checkout lock, finite failure retries, host watchdog, explicit cleanup-evidence safety stops and low-host-disk guard. Prompt-once authentication uses a private temporary profile removed on ordinary exit; no credentials are committed. Worker300s bounds, frozen payload, model, SDK, board services and production selection are unchanged.
 - Added HTTP fault-injection, client recovery and supervisor-policy tests;49 targeted tests pass (29 Python,20 Node), and the frozen55-file verifier passes. Added summit runbook and updated Mac/runtime/status/test guidance. Board access, actual Mac/video/renewal cycles, real browser rendering and extended soak remain unverified; this is a host recovery candidate, not production qualification.
 
+
+## 2026-11-26 - One-command Mac dashboard and inspection start
+
+- Added `start-inspection.sh` to check configured board SSH reachability, safely reuse/start the loopback8088 dashboard, open it in the Mac browser, and launch guarded continuous inspections with a password prompt. It does not replace unknown port owners or terminate pre-existing dashboard servers; the runner's ownership and board-busy checks remain authoritative.
+- Documented startup, Live receiver selection, Ctrl+C cleanup expectations and the manual-operation boundary in the continuous runtime and summit runbooks. No board, camera, model, service or active process was changed by this addition.
+
+## 2026-11-27 - Mac setup smoke test and private-link guard
+
+- Rebuilt the local arm64 CPython 3.11 environment from bundled wheels after its old interpreter link broke. All 55 frozen files, H.264 imports and pip check passed. The startup smoke test found and fixed the dashboard readiness endpoint; HTTP 200 and owned server cleanup were observed.
+- Added the existing private-route check before the SSH probe and required an interactive terminal. The Mac Wi-Fi address duplicated the board address; the launcher now rejects this before login. Live streaming remains pending operator network correction and password entry. No board or Mac network settings were changed.
+
+## 2026-11-27 - Dedicated Mac-to-SiMa Ethernet subnet
+
+- Added a persistent systemd-networkd drop-in for board 10.77.42.20/24 with DHCP off and no new gateway; preserved original board addresses/config. Verified pinned SSH and drop-in contents; did not restart networking or reboot. Updated ignored Mac profile and setup guide.
+- Mac persistent Ethernet settings require administrator authorization. Launcher smoke reached dashboard and selected en5/10.77.42.50, but direct Python SSH failed with Errno 65 even though native SSH was reachable. No live inspection or reboot verification claimed.
+
+## 2026-11-27 - Mac continuous SSH fallback
+
+- Added a source-bound native transport fallback only for macOS EHOSTUNREACH in the generated continuous candidate. SSH host-key pinning and authentication remain unchanged; the frozen package is untouched. Live launcher smoke matched 619/619 inspection results at about 30 decoded FPS with no host errors or RTP gaps.

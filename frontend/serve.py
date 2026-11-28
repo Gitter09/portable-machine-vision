@@ -37,6 +37,15 @@ def receiver_url(value):
     return port
 
 
+def session_current(session, started):
+    """Continuous receivers need a recent heartbeat, not a recent start time."""
+    if session.get('continuous') is True:
+        freshness, max_age = float(session['heartbeat_unix']), 15
+    else:
+        freshness, max_age = started, 600
+    return session.get('state') == 'running' and 0 <= time.time() - freshness <= max_age
+
+
 class ReceiverLocator:
     """Only explicit loopback targets or records under one trusted local directory."""
     def __init__(self, port=None, session_root=None):
@@ -67,7 +76,7 @@ class ReceiverLocator:
                     continue
                 session = json.loads(path.read_text())
                 started = float(session['started_unix'])
-                if session.get('state') != 'running' or not 0 <= time.time() - started <= 600:
+                if not session_current(session, started):
                     continue
                 port = receiver_url(session['panel_url'])
                 identity = hashlib.sha256(f'{path.parent.name}:{started}:{port}'.encode()).hexdigest()[:20]
